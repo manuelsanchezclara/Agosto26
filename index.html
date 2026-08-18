@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero DHL — Agosto 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:#F7F6F3; --surface:#FFFFFF; --border:#E4E2DC; --border-m:#D0CEC7;
+  --text-1:#1A1916; --text-2:#5C5A55; --text-3:#9B9891;
+  --green:#2D6A2D; --green-bg:#EAF3E0;
+  --amber:#7A4F00; --amber-bg:#FEF3DC;
+  --red:#9B1C1C; --red-bg:#FEF0F0;
+  --blue:#1A4A8A; --blue-bg:#EBF2FC;
+  --radius:10px; --radius-lg:14px;
+}
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text-1); }
+.page { max-width:1100px; margin:0 auto; padding:40px 28px 72px; }
+.hdr { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:36px; padding-bottom:24px; border-bottom:1px solid var(--border); }
+.hdr-eyebrow { font-size:11px; font-weight:500; letter-spacing:.12em; text-transform:uppercase; color:var(--text-3); margin-bottom:8px; }
+.hdr h1 { font-size:28px; font-weight:300; color:var(--text-1); letter-spacing:-.02em; line-height:1.1; }
+.hdr h1 strong { font-weight:500; }
+.hdr-right { text-align:right; }
+.hdr-date { font-family:'DM Mono',monospace; font-size:11px; color:var(--text-3); line-height:1.7; }
+.live-badge { display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:500; color:var(--amber); background:var(--amber-bg); padding:3px 10px; border-radius:20px; margin-top:6px; }
+.live-dot { width:6px; height:6px; border-radius:50%; background:var(--amber); animation:pulse 1.6s ease-in-out infinite; }
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+.banner { background:var(--amber-bg); border:1px solid #E9CE96; border-radius:var(--radius); padding:10px 16px; margin-bottom:28px; font-size:12px; color:var(--amber); display:flex; gap:10px; align-items:flex-start; line-height:1.6; }
+.sec { font-size:10px; font-weight:500; letter-spacing:.12em; text-transform:uppercase; color:var(--text-3); margin-bottom:14px; }
+.sec-note { font-size:11px; color:var(--text-3); font-weight:400; text-transform:none; letter-spacing:0; }
+.divider { border:none; border-top:1px solid var(--border); margin:40px 0; }
+.kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden; margin-bottom:40px; background:var(--border); gap:1px; }
+.kpi { background:var(--surface); padding:20px 22px; transition:background .15s; }
+.kpi:hover { background:#FAFAF8; }
+.kpi-label { font-size:11px; color:var(--text-3); margin-bottom:8px; }
+.kpi-value { font-size:28px; font-weight:300; letter-spacing:-.03em; line-height:1; margin-bottom:6px; color:var(--text-1); }
+.v-green{color:var(--green);} .v-amber{color:var(--amber);} .v-red{color:var(--red);} .v-blue{color:var(--blue);}
+.kpi-sub { font-size:11px; color:var(--text-3); display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.delta { font-size:10px; font-weight:500; padding:1px 6px; border-radius:4px; }
+.delta-up{background:var(--green-bg);color:var(--green);}
+.delta-down{background:var(--red-bg);color:var(--red);}
+.delta-flat{background:#EFEDE7;color:var(--text-2);}
+.delta-warn{background:var(--amber-bg);color:var(--amber);}
+.hallazgos-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.hcard { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden; }
+.hcard-top { padding:18px 20px 16px; border-bottom:1px solid var(--border); border-left:3px solid transparent; }
+.hcard-top.red{border-left-color:#C53030;} .hcard-top.amber{border-left-color:#C07A00;} .hcard-top.green{border-left-color:#2D6A2D;}
+.htitle { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.htitle-left { display:flex; align-items:center; gap:8px; }
+.hstate { font-size:14px; font-weight:500; color:var(--text-1); }
+.hbadge { font-size:10px; font-weight:500; padding:3px 9px; border-radius:20px; }
+.hbadge.red{background:var(--red-bg);color:var(--red);}
+.hbadge.amber{background:var(--amber-bg);color:var(--amber);}
+.hbadge.green{background:var(--green-bg);color:var(--green);}
+.hbadge.neutral{background:#EFEDE7;color:var(--text-2);}
+.hmetric-row { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+.hm-label { font-size:10px; color:var(--text-3); margin-bottom:3px; }
+.hm-val { font-family:'DM Mono',monospace; font-size:18px; font-weight:500; line-height:1; color:var(--text-1); }
+.hm-val.red{color:var(--red);} .hm-val.amber{color:var(--amber);} .hm-val.green{color:var(--green);}
+.trend-label { font-size:10px; color:var(--text-3); margin-bottom:8px; letter-spacing:.05em; text-transform:uppercase; }
+.trend-row { display:flex; gap:6px; }
+.tbar { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.tbar-track { width:100%; height:32px; background:var(--bg); border-radius:4px; display:flex; align-items:flex-end; overflow:hidden; }
+.tbar-fill { width:100%; border-radius:3px; }
+.tbar-month { font-size:9px; color:var(--text-3); }
+.tbar-pct { font-size:9px; font-weight:500; font-family:'DM Mono',monospace; }
+.hcard-body { padding:16px 20px; }
+.insight { font-size:12px; color:var(--text-2); line-height:1.7; margin-bottom:8px; }
+.insight:last-child{margin-bottom:0;}
+.insight strong{color:var(--text-1);font-weight:500;}
+/* tabla comparativa */
+.cmp-wrap{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;background:var(--surface);}
+.cmp{width:100%;border-collapse:collapse;font-size:13px;}
+.cmp th,.cmp td{padding:11px 16px;border-bottom:1px solid var(--border);text-align:right;}
+.cmp thead th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:500;background:#FAFAF8;}
+.cmp td:first-child,.cmp th:first-child{text-align:left;color:var(--text-1);}
+.cmp tbody td{font-family:'DM Mono',monospace;color:var(--text-2);}
+.cmp tbody td:first-child{font-family:'DM Sans',sans-serif;}
+.cmp tr:last-child td{border-bottom:none;}
+.cmp .tag{display:inline-block;font-size:10px;font-weight:500;padding:1px 7px;border-radius:4px;font-family:'DM Sans',sans-serif;}
+.cmp .tag.good{background:var(--green-bg);color:var(--green);}
+.cmp .tag.bad{background:var(--red-bg);color:var(--red);}
+.notas{margin:14px 2px 0;padding:0;list-style:none;}
+.notas li{font-size:12px;color:var(--text-2);line-height:1.65;padding:5px 0 5px 16px;position:relative;}
+.notas li:before{content:"›";position:absolute;left:0;color:var(--text-3);}
+.legend-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-2);}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.estados-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+.ecard { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden; transition:box-shadow .15s,transform .15s; }
+.ecard:hover{box-shadow:0 4px 16px rgba(0,0,0,.07);transform:translateY(-1px);}
+.ecard-top-bar{height:3px;}
+.ecard-body{padding:14px;}
+.ecard-name{font-size:13px;font-weight:500;color:var(--text-1);margin:4px 0 10px;}
+.ecard-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;}
+.ecard-rlabel{font-size:11px;color:var(--text-3);}
+.ecard-rval{font-size:13px;font-weight:500;font-family:'DM Mono',monospace;color:var(--text-1);}
+.ecard-bar-wrap{margin:9px 0 5px;}
+.ecard-bar-label{font-size:10px;color:var(--text-3);display:flex;justify-content:space-between;margin-bottom:4px;}
+.ecard-track{width:100%;height:5px;background:var(--bg);border-radius:3px;overflow:hidden;}
+.ecard-fill{height:100%;border-radius:3px;}
+.ecard-tag{display:inline-block;font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px;margin-top:8px;}
+.footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.footer-left{font-size:11px;color:var(--text-3);line-height:1.7;}
+.footer-right{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-3);text-align:right;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.kpi-grid{animation:fadeUp .4s ease both;}
+.hcard:nth-child(1){animation:fadeUp .4s .10s ease both;}
+.hcard:nth-child(2){animation:fadeUp .4s .15s ease both;}
+.hcard:nth-child(3){animation:fadeUp .4s .20s ease both;}
+.hcard:nth-child(4){animation:fadeUp .4s .25s ease both;}
+@media(max-width:768px){
+  .page{padding:28px 18px 60px;}
+  .hdr{flex-direction:column;align-items:flex-start;gap:16px;}
+  .hdr-right{text-align:left;}
+  .kpi-grid{grid-template-columns:1fr 1fr;}
+  .hallazgos-grid{grid-template-columns:1fr;}
+  .hmetric-row{grid-template-columns:repeat(2,1fr);}
+  .hdr h1{font-size:22px;}
+  .cmp th,.cmp td{padding:9px 10px;font-size:12px;}
+}
+@media(max-width:480px){.kpi-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hdr">
+    <div>
+      <p class="hdr-eyebrow">Operaciones logísticas · DHL México</p>
+      <h1>Tablero de entregas<br><strong>Agosto 2026</strong></h1>
+    </div>
+    <div class="hdr-right">
+      <p class="hdr-date">Fuente: nuevo calculo logistica 2026<br>Corte parcial · 18 ago 2026</p>
+      <span class="live-badge"><span class="live-dot"></span>Mes en curso</span>
+    </div>
+  </div>
+
+  <div class="banner">
+    ⏳ &nbsp;<span><strong>Datos parciales — mes en curso.</strong> Agosto lleva 1,356 entregas registradas al corte (18 ago). Los KPIs de este mes pueden variar hasta el cierre. Costo del carrier aún no facturado para agosto; se muestra el promedio disponible más reciente (Ene–Jul).</span>
+  </div>
+
+  <p class="sec">KPIs del mes · Agosto 2026 <span class="sec-note">— parcial, corte al 18 ago</span></p>
+  <div class="kpi-grid">
+    <div class="kpi"><p class="kpi-label">TDC entregadas (parcial)</p><p class="kpi-value v-blue">1,356</p><p class="kpi-sub">Julio cerró con <span class="delta delta-flat">3,836</span></p></div>
+    <div class="kpi"><p class="kpi-label">1st Attempt</p><p class="kpi-value v-green">99%</p><p class="kpi-sub">1,341 al primer intento &nbsp;<span class="delta delta-up">↑ vs 97% Jul</span></p></div>
+    <div class="kpi"><p class="kpi-label">Service Level (SLA · D+0–D+5)</p><p class="kpi-value v-green">97%</p><p class="kpi-sub">entregado en ≤5 días &nbsp;<span class="delta delta-flat">→ vs 97% Jul</span></p></div>
+    <div class="kpi"><p class="kpi-label">AVG días de entrega</p><p class="kpi-value v-green">3.0</p><p class="kpi-sub">creación → entrega &nbsp;<span class="delta delta-up">↓ vs 3.2 Jul</span></p></div>
+    <div class="kpi"><p class="kpi-label">TDC en masivos Ago</p><p class="kpi-value v-amber">0</p><p class="kpi-sub">sin campañas masivas activas &nbsp;<span class="delta delta-flat">vs 110 Jul</span></p></div>
+    <div class="kpi"><p class="kpi-label">Tarjetas creadas (parcial)</p><p class="kpi-value v-blue">1,881</p><p class="kpi-sub">Julio cerró con <span class="delta delta-flat">3,990</span></p></div>
+    <div class="kpi"><p class="kpi-label">Entregas Q3 acum. (Jul+Ago)</p><p class="kpi-value v-blue">5,192</p><p class="kpi-sub">5,025 dentro de D+0–D+5</p></div>
+    <div class="kpi"><p class="kpi-label">SLA Q3 acumulado</p><p class="kpi-value v-green">97%</p><p class="kpi-sub">sobre 5,192 entregas Jul+Ago</p></div>
+  </div>
+
+  <hr class="divider">
+
+  <p class="sec">Hallazgos de desempeño · Agosto 2026 <span class="sec-note">— métrica SLA: % entregado en D+0 a D+5</span></p>
+  <div class="hallazgos-grid">
+
+    <div class="hcard">
+      <div class="hcard-top green">
+        <div class="htitle"><div class="htitle-left"><span>✓</span><span class="hstate">Ciudad de México</span></div><span class="hbadge neutral">Mayor volumen</span></div>
+        <div class="hmetric-row">
+          <div><p class="hm-label">% D+0–D+5</p><p class="hm-val green">98%</p></div>
+          <div><p class="hm-label">Envíos Ago</p><p class="hm-val">386</p></div>
+          <div><p class="hm-label">D+0–D+5 Jul</p><p class="hm-val" style="font-size:14px;">97%</p></div>
+          <div><p class="hm-label">vs Julio</p><p class="hm-val green" style="font-size:14px;">+1 pp</p></div>
+        </div>
+        <p class="trend-label">SLA D+0–D+5 — Feb a Ago</p>
+        <div class="trend-row" data-hist="98,92,92,98,96,97,98"></div>
+      </div>
+      <div class="hcard-body">
+        <p class="insight">Sigue siendo el mayor volumen del mes: <strong>386 envíos</strong> (28% del total parcial de agosto). Entrega <strong>98%</strong> dentro de D+0–D+5, mejorando 1 pp vs julio. Costo promedio de $137 por envío (Ene–Jul).</p>
+      </div>
+    </div>
+
+    <div class="hcard">
+      <div class="hcard-top green">
+        <div class="htitle"><div class="htitle-left"><span>✓</span><span class="hstate">Nuevo León</span></div><span class="hbadge neutral">2do volumen</span></div>
+        <div class="hmetric-row">
+          <div><p class="hm-label">% D+0–D+5</p><p class="hm-val green">98%</p></div>
+          <div><p class="hm-label">Envíos Ago</p><p class="hm-val">187</p></div>
+          <div><p class="hm-label">D+0–D+5 Jul</p><p class="hm-val" style="font-size:14px;">96%</p></div>
+          <div><p class="hm-label">vs Julio</p><p class="hm-val green" style="font-size:14px;">+2 pp</p></div>
+        </div>
+        <p class="trend-label">SLA D+0–D+5 — Feb a Ago</p>
+        <div class="trend-row" data-hist="92,91,86,96,97,96,98"></div>
+      </div>
+      <div class="hcard-body">
+        <p class="insight">Segundo en volumen con <strong>187 envíos</strong> en lo que va del mes. El servicio mejora a <strong>98%</strong> dentro de D+0–D+5 (+2 pp vs julio), su mejor marca desde mayo. Costo promedio de $146 por envío (Ene–Jul).</p>
+      </div>
+    </div>
+
+    <div class="hcard">
+      <div class="hcard-top green">
+        <div class="htitle"><div class="htitle-left"><span>✓</span><span class="hstate">Jalisco</span></div><span class="hbadge neutral">3er volumen</span></div>
+        <div class="hmetric-row">
+          <div><p class="hm-label">% D+0–D+5</p><p class="hm-val green">96%</p></div>
+          <div><p class="hm-label">Envíos Ago</p><p class="hm-val">172</p></div>
+          <div><p class="hm-label">D+0–D+5 Jul</p><p class="hm-val" style="font-size:14px;">95%</p></div>
+          <div><p class="hm-label">vs Julio</p><p class="hm-val green" style="font-size:14px;">+1 pp</p></div>
+        </div>
+        <p class="trend-label">SLA D+0–D+5 — Feb a Ago</p>
+        <div class="trend-row" data-hist="90,91,91,93,94,95,96"></div>
+      </div>
+      <div class="hcard-body">
+        <p class="insight">Tercer mayor volumen: <strong>172 envíos</strong>, continuando la tendencia ascendente. Entrega <strong>96%</strong> dentro de D+0–D+5, mejorando 1 pp y encadenando seis meses consecutivos de mejora. Costo promedio de $152 por envío (Ene–Jul).</p>
+      </div>
+    </div>
+
+    <div class="hcard">
+      <div class="hcard-top red">
+        <div class="htitle"><div class="htitle-left"><span>⚠</span><span class="hstate">Veracruz</span></div><span class="hbadge red">Más rezagado</span></div>
+        <div class="hmetric-row">
+          <div><p class="hm-label">% D+0–D+5</p><p class="hm-val red">82%</p></div>
+          <div><p class="hm-label">Envíos Ago</p><p class="hm-val">11</p></div>
+          <div><p class="hm-label">D+0–D+5 Jul</p><p class="hm-val" style="font-size:14px;">96%</p></div>
+          <div><p class="hm-label">vs Julio</p><p class="hm-val red" style="font-size:14px;">-14 pp</p></div>
+        </div>
+        <p class="trend-label">SLA D+0–D+5 — Feb a Ago</p>
+        <div class="trend-row" data-hist="96,92,93,93,100,96,82"></div>
+      </div>
+      <div class="hcard-body">
+        <p class="insight">La mayor caída del mes: <strong>82%</strong> dentro de D+0–D+5, retrocediendo 14 pp vs julio (96%). Volumen aún bajo (11 envíos), por lo que conviene confirmar la tendencia con más datos antes de escalar como problema estructural.</p>
+        <p class="insight">Nota de contraste: <strong>Michoacán</strong>, el estado más rezagado en julio (80%), se recuperó a <strong>96%</strong> en lo que va de agosto (27 envíos) — señal de que la caída de julio fue puntual.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <hr class="divider">
+
+  <p class="sec">Estados con mayor costo por envío <span class="sec-note">— costo unitario promedio Ene–Jul (agosto aún sin facturar)</span></p>
+  <div class="hallazgos-grid">
+
+    <div class="hcard">
+      <div class="hcard-top amber">
+        <div class="htitle"><div class="htitle-left"><span>$</span><span class="hstate">Sinaloa</span></div><span class="hbadge amber">Más caro</span></div>
+        <div class="hmetric-row">
+          <div><p class="hm-label">Costo/envío</p><p class="hm-val amber">$245</p></div>
+          <div><p class="hm-label">% D+0–D+5 Ago</p><p class="hm-val green">92%</p></div>
+          <div><p class="hm-label">Envíos Ago</p><p class="hm-val">12</p></div>
+          <div><p class="hm-label">vs Julio</p><p class="hm-val red" style="font-size:14px;">-2 pp</p></div>
+        </div>
+        <p class="trend-label">SLA D+0–D+5 — Feb a Ago</p>
+        <div class="trend-row" data-hist="95,96,86,97,96,94,92"></div>
+      </div>
+      <div class="hcard-body">
+        <p class="insight">Sigue siendo la ruta más cara de la red: <strong>$245 por envío</strong> (promedio Ene–Jul). El servicio se mantiene alto (92% en D+0–D+5) sobre un volumen bajo (12 envíos); el problema continúa siendo el costo unitario, no la velocidad.</p>
+      </div>
+    </div>
+
+    <div class="hcard">
+      <div class="hcard-top amber">
+        <div class="htitle"><div class="htitle-left"><span>$</span><span class="hstate">Quintana Roo</span></div><span class="hbadge amber">Más caro</span></div>
+        <div class="hmetric-row">
+          <div><p class="hm-label">Costo/envío</p><p class="hm-val amber">$243</p></div>
+          <div><p class="hm-label">% D+0–D+5 Ago</p><p class="hm-val green">94%</p></div>
+          <div><p class="hm-label">Envíos Ago</p><p class="hm-val">49</p></div>
+          <div><p class="hm-label">vs Julio</p><p class="hm-val" style="font-size:14px;">0 pp</p></div>
+        </div>
+        <p class="trend-label">SLA D+0–D+5 — Feb a Ago</p>
+        <div class="trend-row" data-hist="98,84,47,98,96,94,94"></div>
+      </div>
+      <div class="hcard-body">
+        <p class="insight">Segunda ruta más cara: <strong>$243 por envío</strong> (promedio Ene–Jul). El servicio se mantiene estable en <strong>94%</strong>, igual que en julio. Costo y variabilidad histórica siguen haciendo de esta ruta una prioridad de revisión.</p>
+      </div>
+    </div>
+
+    <div class="hcard">
+      <div class="hcard-top amber">
+        <div class="htitle"><div class="htitle-left"><span>$</span><span class="hstate">Chihuahua</span></div><span class="hbadge amber">Más caro</span></div>
+        <div class="hmetric-row">
+          <div><p class="hm-label">Costo/envío</p><p class="hm-val amber">$204</p></div>
+          <div><p class="hm-label">% D+0–D+5 Ago</p><p class="hm-val green">100%</p></div>
+          <div><p class="hm-label">Envíos Ago</p><p class="hm-val">15</p></div>
+          <div><p class="hm-label">vs Julio</p><p class="hm-val" style="font-size:14px;">0 pp</p></div>
+        </div>
+        <p class="trend-label">SLA D+0–D+5 — Feb a Ago</p>
+        <div class="trend-row" data-hist="95,79,94,89,91,100,100"></div>
+      </div>
+      <div class="hcard-body">
+        <p class="insight">Tercera ruta más cara: <strong>$204 por envío</strong> (promedio Ene–Jul). El SLA se mantiene <strong>óptimo en 100%</strong> por segundo mes consecutivo. El costo unitario sigue siendo el punto a atender; el servicio ya no es el problema.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <hr class="divider">
+
+  <p class="sec">Desempeño por estado · Agosto 2026 (parcial) <span class="sec-note">— % entregado en D+0 a D+5 (SLA)</span></p>
+  <div class="legend-row">
+    <div class="legend-item"><div class="legend-dot" style="background:#C53030;"></div>Problema activo (&lt;86%)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#C07A00;"></div>Observar (86–93%)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#2D6A2D;"></div>En orden (≥94%)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#9B9891;"></div>Pocos datos (≤2 envíos)</div>
+  </div>
+  <div class="estados-grid" id="estadosGrid"></div>
+
+  <div class="footer">
+    <div class="footer-left">Datos parciales desde TABLA.xlsx · nuevo calculo logistica 2026<br>Corte: <strong>Agosto 2026 (mes en curso, datos al 18 ago)</strong> · 1,356 entregas registradas · 1,317 en D+0–D+5 · Q3 acum (Jul+Ago): 5,192 entregas, 97% ≤5 días · Comparativo vs Julio 2026 (cerrado)</div>
+    <div class="footer-right">Mes en curso<br>Agosto 2026<br>Uso interno</div>
+  </div>
+
+</div>
+
+<script>
+// ---- Color por SLA (D+0–D+5) ----
+function slaColor(p){
+  if(p===null||p===undefined) return '#9B9891';
+  if(p>=90) return '#2D6A2D';
+  if(p>=79) return '#C07A00';
+  return '#C53030';
+}
+const MESES=['Feb','Mar','Abr','May','Jun','Jul','Ago'];
+
+// ---- Barras de tendencia en tarjetas de hallazgos ----
+document.querySelectorAll('.trend-row[data-hist]').forEach(row=>{
+  const hist=row.dataset.hist.split(',').map(v=>v===''?null:Number(v));
+  row.innerHTML=hist.map((p,i)=>{
+    const c=slaColor(p);
+    const h=p===null?2:Math.max(p,2);
+    const lbl=p===null?'—':p+'%';
+    return `<div class="tbar"><div class="tbar-track"><div class="tbar-fill" style="height:${h}%;background:${c};"></div></div><span class="tbar-month">${MESES[i]}</span><span class="tbar-pct" style="color:${c};">${lbl}</span></div>`;
+  }).join('');
+});
+
+// ---- Grid de estados ----
+const estados = [{"name":"Ciudad de México","n":386,"sla":98,"may":97,"hist":[98,92,92,98,96,97,98],"cost_prom":137},{"name":"Nuevo León","n":187,"sla":98,"may":96,"hist":[92,91,86,96,97,96,98],"cost_prom":146},{"name":"Jalisco","n":172,"sla":96,"may":95,"hist":[90,91,91,93,94,95,96],"cost_prom":152},{"name":"México (Edo.)","n":150,"sla":98,"may":99,"hist":[99,94,87,97,96,99,98],"cost_prom":160},{"name":"Querétaro","n":70,"sla":99,"may":98,"hist":[98,87,95,96,97,98,99],"cost_prom":151},{"name":"Tamaulipas","n":52,"sla":98,"may":94,"hist":[93,63,91,100,89,94,98],"cost_prom":154},{"name":"Quintana Roo","n":49,"sla":94,"may":94,"hist":[98,84,47,98,96,94,94],"cost_prom":243},{"name":"Puebla","n":34,"sla":94,"may":96,"hist":[95,94,93,91,95,96,94],"cost_prom":156},{"name":"Guanajuato","n":32,"sla":100,"may":96,"hist":[94,88,95,99,96,96,100],"cost_prom":158},{"name":"Coahuila","n":28,"sla":96,"may":97,"hist":[100,81,90,95,96,97,96],"cost_prom":149},{"name":"Michoacán","n":27,"sla":96,"may":80,"hist":[90,99,96,88,91,80,96],"cost_prom":147},{"name":"Aguascalientes","n":24,"sla":100,"may":100,"hist":[87,72,76,78,88,100,100],"cost_prom":145},{"name":"Yucatán","n":18,"sla":89,"may":93,"hist":[94,86,90,93,89,93,89],"cost_prom":192},{"name":"San Luis Potosí","n":17,"sla":94,"may":97,"hist":[94,95,91,100,92,97,94],"cost_prom":148},{"name":"Baja California","n":16,"sla":94,"may":95,"hist":[94,64,71,89,85,95,94],"cost_prom":196},{"name":"Chihuahua","n":15,"sla":100,"may":100,"hist":[95,79,94,89,91,100,100],"cost_prom":204},{"name":"Sinaloa","n":12,"sla":92,"may":94,"hist":[95,96,86,97,96,94,92],"cost_prom":245},{"name":"Veracruz","n":11,"sla":82,"may":96,"hist":[96,92,93,93,100,96,82],"cost_prom":145},{"name":"Sonora","n":10,"sla":80,"may":89,"hist":[94,96,96,100,100,89,80],"cost_prom":200},{"name":"Tlaxcala","n":10,"sla":100,"may":100,"hist":[100,100,43,100,100,100,100],"cost_prom":153},{"name":"Chiapas","n":8,"sla":100,"may":100,"hist":[100,83,100,94,80,100,100],"cost_prom":148},{"name":"Baja California Sur","n":5,"sla":100,"may":94,"hist":[93,96,100,95,69,94,100],"cost_prom":198},{"name":"Durango","n":5,"sla":100,"may":100,"hist":[100,100,100,91,89,100,100],"cost_prom":159},{"name":"Tabasco","n":4,"sla":100,"may":100,"hist":[93,75,94,90,100,100,100],"cost_prom":204},{"name":"Hidalgo","n":3,"sla":100,"may":100,"hist":[100,88,89,100,96,100,100],"cost_prom":145},{"name":"Oaxaca","n":3,"sla":100,"may":100,"hist":[100,89,75,100,100,100,100],"cost_prom":200},{"name":"Zacatecas","n":3,"sla":100,"may":100,"hist":[100,50,100,100,100,100,100],"cost_prom":152},{"name":"Campeche","n":2,"sla":100,"may":100,"hist":[100,100,100,100,100,100,100],"cost_prom":173},{"name":"Morelos","n":1,"sla":100,"may":83,"hist":[100,100,90,100,100,83,100],"cost_prom":167},{"name":"Colima","n":1,"sla":100,"may":null,"hist":[100,100,100,100,50,null,100],"cost_prom":151},{"name":"Guerrero","n":1,"sla":100,"may":100,"hist":[null,100,33,83,100,100,100],"cost_prom":187},{"name":"Nayarit","n":0,"sla":null,"may":98,"hist":[71,80,100,80,90,98,null],"cost_prom":167}];
+
+function tagFor(e){
+  if(e.n<=2) return 'pocos';
+  if(e.sla===null||e.sla===undefined) return 'pocos';
+  if(e.sla<86) return 'critico';
+  if(e.sla<94) return 'observar';
+  return 'orden';
+}
+const tagCfg = {
+  "critico":  {label:"Problema activo", bar:"#C53030"},
+  "observar": {label:"Observar",        bar:"#C07A00"},
+  "orden":    {label:"En orden",        bar:"#2D6A2D"},
+  "pocos":    {label:"Pocos datos",     bar:"#9B9891"},
+};
+const tagBg = {"critico":"#FEF0F0","observar":"#FEF3DC","orden":"#EAF3E0","pocos":"#F1EFE8"};
+const grid = document.getElementById('estadosGrid');
+estados.forEach(e => {
+  const tag = tagFor(e);
+  const tc = tagCfg[tag];
+  const slaVal = (e.sla===null||e.sla===undefined) ? null : e.sla;
+  const w = slaVal===null ? 2 : Math.max(slaVal, 2);
+  const diff = (slaVal===null || e.may===null || e.may===undefined) ? null : slaVal - e.may;
+  const diffStr = diff===null ? '—' : (diff > 0 ? `+${diff}pp` : `${diff}pp`);
+  const diffColor = diff===null ? '#9B9891' : (diff > 0 ? '#2D6A2D' : diff < 0 ? '#9B1C1C' : '#9B9891');
+  const slaLabel = slaVal===null ? '—' : slaVal+'%';
+  const mayLabel = (e.may===null||e.may===undefined) ? '—' : e.may+'%';
+  const div = document.createElement('div');
+  div.className = 'ecard';
+  div.innerHTML = `
+    <div class="ecard-top-bar" style="background:${tc.bar};"></div>
+    <div class="ecard-body">
+      <div class="ecard-name">${e.name}</div>
+      <div class="ecard-row"><span class="ecard-rlabel">Envíos Ago</span><span class="ecard-rval">${e.n}</span></div>
+      <div class="ecard-row"><span class="ecard-rlabel">Jul → Ago</span><span class="ecard-rval" style="font-size:11px;color:${diffColor};">${mayLabel} → ${slaLabel} (${diffStr})</span></div>
+      <div class="ecard-bar-wrap">
+        <div class="ecard-bar-label"><span>% en D+0–D+5</span><span>${slaLabel}</span></div>
+        <div class="ecard-track"><div class="ecard-fill" style="width:${w}%;background:${tc.bar};"></div></div>
+      </div>
+      <span class="ecard-tag" style="background:${tagBg[tag]};color:${tc.bar};">${tc.label}</span>
+    </div>`;
+  grid.appendChild(div);
+});
+</script>
+</body>
+</html>
